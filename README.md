@@ -123,7 +123,7 @@ Transcript: {transcript}
 Clinical note:
 ```
 
-Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and `bfloat16` precision. Qwen3-8B was run with `enable_thinking=False` to suppress chain-of-thought tokens. Generated notes were compared against the human-authored clinical JSON notes from PriMock57 using ROUGE (Lin, 2004) and BERTScore (Zhang et al., 2020).
+Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and `bfloat16` precision. Qwen3-8B was run with `enable_thinking=False` to suppress chain-of-thought tokens. Full transcripts were passed without truncation. Generated notes were compared against the human-authored clinical JSON notes from PriMock57 using ROUGE (Lin, 2004) and BERTScore with SciBERT (`allenai/scibert_scivocab_uncased`) for domain-appropriate semantic evaluation (Zhang et al., 2020).
 
 **Models:**
 
@@ -132,18 +132,18 @@ Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and 
 | Qwen3-8B | Alibaba / Qwen Team | Apache 2.0 | ~8B | Public (HuggingFace) |
 | MedGemma 1.5-4B-IT | Google DeepMind | Google Health AI licence | ~4B | Gated (HuggingFace) |
 
-**Results (10 consultations, averaged):**
+**Results (57 consultations, full transcript, SciBERT):**
 
 | Metric | Qwen3-8B | MedGemma 1.5-4B-IT | Winner |
 |---|---|---|---|
-| ROUGE-1 | **0.3061** | 0.2879 | Qwen3-8B |
-| ROUGE-2 | 0.0503 | **0.0543** | MedGemma 1.5-4B-IT |
-| ROUGE-L | **0.1682** | 0.1559 | Qwen3-8B |
-| BERTScore-F1 | **0.8268** | 0.8217 | Qwen3-8B |
+| ROUGE-1 | **0.3016** | 0.2815 | Qwen3-8B |
+| ROUGE-2 | **0.0533** | 0.0524 | Qwen3-8B |
+| ROUGE-L | **0.1636** | 0.1524 | Qwen3-8B |
+| BERTScore-F1 | **0.8222** | 0.8159 | Qwen3-8B |
 
-**Discussion:** Qwen3-8B outperforms MedGemma 1.5-4B-IT on three of four metrics. The low ROUGE-2 scores (~0.05) for both models are expected: clinical note language is flexible and multiple valid phrasings exist for any diagnosis or management plan; bigram overlap is sensitive to exact wording. BERTScore-F1 values above 0.82 indicate that both models generate semantically coherent notes that capture the core clinical content of the reference, even when exact phrasing differs.
+**Discussion:** Qwen3-8B outperforms MedGemma 1.5-4B-IT on all four metrics across all 57 consultations. The low ROUGE-2 scores (~0.05) for both models are expected: clinical note language is flexible and multiple valid phrasings exist for any diagnosis or management plan; bigram overlap is sensitive to exact wording. BERTScore-F1 values above 0.81 for both models, measured using SciBERT (`allenai/scibert_scivocab_uncased`) for domain-appropriate evaluation, indicate that both models generate semantically coherent notes capturing the core clinical content of the reference notes.
 
-The advantage of the general-purpose Qwen3-8B over the medically specialised MedGemma may reflect Qwen3's stronger instruction-following and text generation capabilities, which can partially offset a domain-specific pre-training advantage on this task and dataset. These results should be interpreted with caution: the evaluation set is small (10 consultations) and automatic metrics are imperfect proxies for clinical quality. Human expert evaluation would be needed for definitive conclusions.
+The consistent advantage of the general-purpose Qwen3-8B over the medically specialised MedGemma across all metrics suggests that Qwen3's stronger instruction-following and text generation capabilities outweigh MedGemma's domain-specific pre-training advantage on this task. These results should be interpreted with caution: automatic metrics are imperfect proxies for clinical quality, and human expert evaluation would be needed for definitive conclusions.
 
 ---
 
@@ -256,17 +256,37 @@ medical-scribe/
 
 ## References
 
+### Background Literature (Research Phase)
+
+- Alabbad, M., & Alhoshan, W. (2026). Automatic speech recognition in healthcare in the post-LLM era: A scoping review. *Healthcare (MDPI)*, 14(13), 1333. https://doi.org/10.3390/healthcare14131333
+
+- Atiku, S., Owolanke, K., & Olakotan, O. (2026). Assessing the reliability, accuracy, and relevance of AI speech recognition for clinical documentation: A scoping review. *Journal of Evaluation in Clinical Practice*.
+
+- Kumar, S., Shivaprakash, P., et al. (2025). ASR under the stethoscope: Evaluating biases in clinical speech recognition across Indian languages. *arXiv:2512.10967*.
+
+- Neupane, S., et al. (2024). CLINICSUM: Utilizing language models for generating clinical summaries. *arXiv:2412.04254*.
+
+- Nix, A., James, R., Borgholt, L., Ekner, A. B., et al. (2026). Symphony for speech-to-text: Supporting real-time medical voice interfaces. *arXiv:2605.16545*.
+
+- O'Kane, R., Stonehouse-Smith, D., Ota, L. C. U., Patel, R., et al. (2026). Transcription accuracy of automatic speech recognition for orthodontic clinical records. *Journal of Dental Research*, 105(6), 737–745.
+
+- Shakhadri, S., Bhattacharyya, A., Rajan, N., & Ghosh, S. (2025). Samba-ASR: State-of-the-art speech recognition using Mamba. *arXiv:2501.02832*.
+
+- Tabrej, A., et al. (2025). ASR in the modern era: Architectures, training, and evaluation. *arXiv:2510.12827*.
+
+- Zeeshan, R., Bogue, J., & Asghar, M. N. (2025). Relative applicability of diverse ASR platforms for transcription of psychiatric treatment sessions. *IEEE Access*, 13. https://doi.org/10.1109/ACCESS.2025.3585454
+
+### Methods & Models
+
 - Google DeepMind. (2025). *MedGemma: A family of medical vision and language models*. Google. https://huggingface.co/google/medgemma-1.5-4b-it
 
-- Lin, C.-Y. (2004). ROUGE: A package for automatic evaluation of summaries. *Proceedings of the ACL Workshop on Text Summarization Branches Out*, 74–81.
+- Lin, C.-Y. (2004). ROUGE: A package for automatic evaluation of summaries. *ACL Workshop on Text Summarization Branches Out*, 74–81.
 
 - Moramarco, F., Korfiatis, A., Savkov, A., Reiter, E., & Buchanan, H. (2022). PriMock57: A dataset of primary care mock consultations. *Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (ACL)*.
 
 - Qwen Team. (2025). *Qwen3 technical report*. Alibaba Group. https://huggingface.co/Qwen/Qwen3-8B
 
 - Radford, A., Kim, J. W., Xu, T., Brockman, G., McLeavey, C., & Sutskever, I. (2023). Robust speech recognition via large-scale weak supervision. *Proceedings of the 40th International Conference on Machine Learning (ICML)*.
-
-- Shakhadri, S., Bhattacharyya, A., Rajan, N., & Ghosh, S. (2025). SambaNova SN40L: Scaling the AI memory wall with dataflow and composition of experts. *arXiv preprint*.
 
 - Zhang, T., Kishore, V., Wu, F., Weinberger, K. Q., & Artzi, Y. (2020). BERTScore: Evaluating text generation with BERT. *Proceedings of the 8th International Conference on Learning Representations (ICLR)*.
 
