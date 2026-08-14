@@ -120,7 +120,7 @@ Transcript: {transcript}
 Clinical note:
 ```
 
-Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and `bfloat16` precision. Qwen3-8B was run with `enable_thinking=False` to suppress chain-of-thought tokens. Full transcripts were passed without truncation. Generated notes were compared against the human-authored clinical JSON notes from PriMock57 using ROUGE (Lin, 2004) and BERTScore with SciBERT (`allenai/scibert_scivocab_uncased`) for domain-appropriate semantic evaluation (Zhang et al., 2020).
+Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and `bfloat16` precision. Qwen3-8B was run with `enable_thinking=False` to suppress chain-of-thought tokens. Generated notes were compared against the human-authored clinical JSON notes from PriMock57 using ROUGE (Lin, 2004) and BERTScore with SciBERT (`allenai/scibert_scivocab_uncased`) for domain-appropriate semantic evaluation (Zhang et al., 2020).
 
 **Models:**
 
@@ -282,6 +282,8 @@ medical-scribe/
 ### Methods & Models
 
 - Google DeepMind. (2025). *MedGemma: A family of medical vision and language models*. Google. https://huggingface.co/google/medgemma-1.5-4b-it
+
+- Dror, R., Baumer, G., Shlomov, S., & Reichart, R. (2018). The hitchhiker's guide to testing statistical significance in natural language processing. *Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (ACL)*, 1383–1392.
 
 - Lin, C.-Y. (2004). ROUGE: A package for automatic evaluation of summaries. *ACL Workshop on Text Summarization Branches Out*, 74–81.
 
