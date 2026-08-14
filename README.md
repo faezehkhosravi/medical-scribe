@@ -97,7 +97,7 @@ vs. human-authored reference notes
 | Whisper turbo | 35.74% | 18.81% | 60.21% | 809M |
 | Whisper large-v3 | 46.85% | 30.86% | 73.02% | 1.55B |
 
-**Finding:** Whisper medium achieves the lowest mean WER despite being the smallest model. This counterintuitive result is consistent with observations in the literature that larger Whisper variants can be more sensitive to noise and channel conditions; the doctor-only mono channel (extracted from a stereo clinical recording) may exhibit acoustic properties that favour the more compact model.
+**Finding:** Whisper medium achieves the lowest mean WER despite being the smallest model. Both differences are statistically significant by paired t-test (Dror et al., 2018): medium vs turbo (t=−5.90, p<0.001, d=0.79) and medium vs large-v3 (t=−15.80, p<0.001, d=2.11). Whisper large-v3 performed worse in 56 out of 57 consultations — a systematic underperformance consistent with hallucination behaviour of large Whisper variants on domain-specific mono-channel audio (Kumar et al., 2025).
 
 All three models were run without any domain adaptation or fine-tuning on clinical speech. WER figures represent a performance baseline for further work.
 
@@ -107,10 +107,7 @@ All three models were run without any domain adaptation or fine-tuning on clinic
 
 **Notebook:** `soap_generation.ipynb`
 
-**Setup:** 10 consultations spanning all five recording days of PriMock57 were selected:
-`day1_consultation01–03`, `day2_consultation01–03`, `day3_consultation01–02`, `day4_consultation01`, `day5_consultation01`.
-
-Transcripts produced by Whisper medium were truncated to 4,000 characters and passed to each LLM using a fixed zero-shot prompt:
+**Setup:** All 57 consultations from PriMock57 were used. Transcripts produced by Whisper medium were passed to each LLM in full (no truncation) using a fixed zero-shot prompt:
 
 ```
 You are a medical scribe. Based on the following doctor-patient consultation
@@ -132,16 +129,17 @@ Both models used greedy decoding (`do_sample=False`), `max_new_tokens=512`, and 
 | Qwen3-8B | Alibaba / Qwen Team | Apache 2.0 | ~8B | Public (HuggingFace) |
 | MedGemma 1.5-4B-IT | Google DeepMind | Google Health AI licence | ~4B | Gated (HuggingFace) |
 
-**Results (57 consultations, full transcript, SciBERT):**
+**Results (57 consultations, full transcript):**
 
 | Metric | Qwen3-8B | MedGemma 1.5-4B-IT | Winner |
 |---|---|---|---|
 | ROUGE-1 | **0.3016** | 0.2815 | Qwen3-8B |
 | ROUGE-2 | **0.0533** | 0.0524 | Qwen3-8B |
 | ROUGE-L | **0.1636** | 0.1524 | Qwen3-8B |
-| BERTScore-F1 | **0.8222** | 0.8159 | Qwen3-8B |
+| BERTScore-F1 (RoBERTa-large) | **0.8222** | 0.8159 | Qwen3-8B |
+| BERTScore-F1 (SciBERT) | **0.5634** | 0.5514 | Qwen3-8B |
 
-**Discussion:** Qwen3-8B outperforms MedGemma 1.5-4B-IT on all four metrics across all 57 consultations. The low ROUGE-2 scores (~0.05) for both models are expected: clinical note language is flexible and multiple valid phrasings exist for any diagnosis or management plan; bigram overlap is sensitive to exact wording. BERTScore-F1 values above 0.81 for both models, measured using SciBERT (`allenai/scibert_scivocab_uncased`) for domain-appropriate evaluation, indicate that both models generate semantically coherent notes capturing the core clinical content of the reference notes.
+**Discussion:** Qwen3-8B outperforms MedGemma 1.5-4B-IT on all five metrics across all 57 consultations. The low ROUGE-2 scores (~0.05) are expected: clinical note language is flexible and multiple valid phrasings exist for any diagnosis or management plan. BERTScore was computed with two models — RoBERTa-large (general-purpose baseline) and SciBERT (`allenai/scibert_scivocab_uncased`, biomedical domain). The lower absolute SciBERT scores (~0.55 vs ~0.82) reflect different scoring ranges between the two encoders, not lower quality; Qwen3-8B ranks above MedGemma under both. Paired t-tests confirm the advantage is statistically significant on ROUGE-1 (p=0.0002), ROUGE-L (p=0.002), BERTScore-RoBERTa (p<0.001), and BERTScore-SciBERT (p<0.001); ROUGE-2 shows no significant difference (p=0.70).
 
 The consistent advantage of the general-purpose Qwen3-8B over the medically specialised MedGemma across all metrics suggests that Qwen3's stronger instruction-following and text generation capabilities outweigh MedGemma's domain-specific pre-training advantage on this task. These results should be interpreted with caution: automatic metrics are imperfect proxies for clinical quality, and human expert evaluation would be needed for definitive conclusions.
 
@@ -161,6 +159,10 @@ The web app implements a full human-in-the-loop pipeline:
 ### Human-in-the-Loop Design
 
 The system is designed so the clinician always reviews and approves both the transcript and the generated note before anything is stored. No AI output is automatically finalised — all LLM generations are drafts subject to human correction. This design follows the principle that AI should augment, not replace, clinical judgment (Shakhadri et al., 2025).
+
+### Note on Model Choice: Web App vs Research
+
+The web application uses OpenAI GPT via API for SOAP generation, while the research notebooks evaluate open-weight models (Qwen3-8B, MedGemma 1.5-4B-IT). This is intentional: the web app serves as a deployable prototype requiring no local GPU, whereas the research phase evaluates open-weight alternatives that could replace the GPT dependency in a future self-hosted deployment. Experiment 2 demonstrates that Qwen3-8B achieves competitive performance, making a GPT-free version of the pipeline feasible.
 
 ---
 
@@ -214,8 +216,9 @@ pip install torch transformers>=4.51.0 openai-whisper jiwer rouge-score bert-sco
 ```
 medical-scribe/
 │
-├── asr_comparison.ipynb       # Whisper medium/turbo/large-v3 WER evaluation on PriMock57
-├── soap_generation.ipynb      # Qwen3-8B vs MedGemma SOAP generation + ROUGE/BERTScore
+├── asr_comparison.ipynb            # Whisper medium/turbo/large-v3 WER evaluation on PriMock57
+├── soap_generation.ipynb           # Qwen3-8B vs MedGemma SOAP generation + ROUGE/BERTScore
+├── CaseStudy2_Results_Report.docx  # Combined results report (ASR + SOAP)
 │
 ├── backend/
 │   ├── app/
@@ -258,7 +261,7 @@ medical-scribe/
 
 ### Background Literature (Research Phase)
 
-- Alabbad, M., & Alhoshan, W. (2026). Automatic speech recognition in healthcare in the post-LLM era: A scoping review. *Healthcare (MDPI)*, 14(13), 1333. https://doi.org/10.3390/healthcare14131333
+- Alabbad, M., & Alhoshan, W. (2026). Automatic speech recognition in healthcare in the post-LLM era: A scoping review. *Healthcare (MDPI)*, 14(10), 1333. https://doi.org/10.3390/healthcare14101333
 
 - Atiku, S., Owolanke, K., & Olakotan, O. (2026). Assessing the reliability, accuracy, and relevance of AI speech recognition for clinical documentation: A scoping review. *Journal of Evaluation in Clinical Practice*.
 
