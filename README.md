@@ -79,6 +79,8 @@ PriMock57 audio (WAV)
         ▼
 Evaluation: ROUGE-1/2/L + BERTScore-F1
 vs. human-authored reference notes
+
+> **Web app pipeline (3 stages):** Audio → Whisper ASR → Clinical Entity Extraction (GPT-4o / Ollama) → SOAP Note Generation (GPT-4o / Ollama) → Clinician Review & Approval
 ```
 
 ---
@@ -155,6 +157,21 @@ The web app implements a full human-in-the-loop pipeline:
 4. On approval, the transcript is sent to an LLM (OpenAI GPT via API) for SOAP note generation
 5. The AI draft appears in the **AI Draft Panel** — the clinician can edit it
 6. Final approved note is stored in the database and available for export (PDF, DOCX)
+
+### Clinical Entity Extraction
+
+Before generating the SOAP note, the backend runs a dedicated entity extraction step: GPT-4o (or Ollama) reads the transcript and extracts structured clinical entities — symptoms, diagnoses, medications, allergies, treatment plan, and vital signs — as JSON. Both the raw transcript and the extracted entities are then passed together to the SOAP generation step, giving the model richer structured context.
+
+### LLM Backend Options
+
+The system supports two interchangeable LLM backends, switchable via `.env`:
+
+| Backend | Provider | Requires |
+|---|---|---|
+| OpenAI GPT-4o | OpenAI API | API key, internet |
+| Ollama (Mistral / LLaMA) | Local | GPU server, no internet |
+
+This makes a fully offline, privacy-preserving deployment possible without any code changes.
 
 ### Human-in-the-Loop Design
 
