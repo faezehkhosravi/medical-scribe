@@ -1,6 +1,6 @@
 # Medical Scribe — AI-Assisted Clinical Documentation
 
-A research prototype that transcribes doctor-patient consultations using automatic speech recognition (ASR) and automatically generates structured clinical (SOAP) notes using large language models (LLMs). Built as Case Study 2 of a Master's thesis at SRH Hochschule Heidelberg.
+A research prototype that transcribes doctor-patient consultations using automatic speech recognition (ASR) and automatically generates structured clinical (SOAP) notes using large language models (LLMs). Built as Case Study 2 at SRH Hochschule Heidelberg.
 
 ---
 
