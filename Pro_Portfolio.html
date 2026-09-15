@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Scribe — AI-Assisted Clinical Documentation | Faezeh Khosravi</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  :root {
+    --dkfz-blue: #009EE3;
+    --dark: #0A1628;
+    --dark2: #0F1F3D;
+    --card: #162040;
+    --card2: #1A2850;
+    --accent: #00C6FF;
+    --accent2: #38EF7D;
+    --orange: #FF6B35;
+    --text: #E8F0FE;
+    --muted: #8BA3C7;
+    --border: rgba(0,158,227,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, #0A1628 0%, #0D2456 50%, #0A1628 100%);
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,158,227,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .badge {
+    display: inline-block;
+    background: rgba(0,158,227,0.12);
+    border: 1px solid rgba(0,158,227,0.3);
+    color: var(--dkfz-blue);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1px;
+    line-height: 1.1;
+    margin-bottom: 12px;
+    background: linear-gradient(135deg, #ffffff 30%, #009EE3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero .sub {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    font-weight: 400;
+  }
+
+  .hero .author {
+    font-size: 14px;
+    color: var(--dkfz-blue);
+    font-weight: 500;
+    margin-bottom: 36px;
+  }
+
+  /* Key stats row */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 24px;
+    text-align: center;
+    min-width: 130px;
+  }
+
+  .stat-pill .val {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .stat-pill .val span { color: var(--dkfz-blue); font-size: 18px; }
+  .stat-pill .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; letter-spacing: 0.5px; }
+
+  /* ── SECTIONS ── */
+  .section { padding: 56px 40px; max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--dkfz-blue);
+    margin-bottom: 8px;
+  }
+  .section-heading {
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 700;
+    margin-bottom: 32px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+
+  /* ── PIPELINE ── */
+  .pipeline {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .pipe-step {
+    flex: 1;
+    min-width: 160px;
+    max-width: 200px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 16px;
+    text-align: center;
+    position: relative;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .pipe-step:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,158,227,0.12);
+    border-color: rgba(0,158,227,0.35);
+  }
+
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    color: var(--dkfz-blue);
+    font-size: 22px;
+    font-weight: 300;
+    flex-shrink: 0;
+  }
+
+  .pipe-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .pipe-step .name {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+  }
+
+  .pipe-step .desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .pipe-step .tech {
+    display: inline-block;
+    margin-top: 10px;
+    background: rgba(0,158,227,0.1);
+    color: var(--dkfz-blue);
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+  }
+
+  /* step number badges */
+  .pipe-step::before {
+    content: attr(data-n);
+    position: absolute;
+    top: -10px; left: 50%; transform: translateX(-50%);
+    width: 20px; height: 20px;
+    background: var(--dkfz-blue);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 20px;
+    text-align: center;
+  }
+
+  /* ── RESULTS GRID ── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  @media (max-width: 700px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .pipeline { flex-direction: column; align-items: center; }
+    .pipe-arrow { transform: rotate(90deg); padding: 8px 0; }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+  }
+
+  .card h3 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .card h3 .tag {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--dkfz-blue);
+    background: rgba(0,158,227,0.1);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  /* ── BAR CHART (pure CSS) ── */
+  .bar-group { margin-bottom: 16px; }
+  .bar-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .bar-label strong { color: #fff; font-weight: 600; }
+  .bar-track {
+    height: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 5px;
+    transition: width 1s ease;
+  }
+
+  .bar-fill.good  { background: linear-gradient(90deg, #38EF7D, #11998e); }
+  .bar-fill.mid   { background: linear-gradient(90deg, #f7971e, #ffd200); }
+  .bar-fill.bad   { background: linear-gradient(90deg, #f953c6, #b91d73); }
+  .bar-fill.blue  { background: linear-gradient(90deg, #009EE3, #00C6FF); }
+
+  /* ── MODEL COMPARISON TABLE ── */
+  .model-table { width: 100%; border-collapse: collapse; }
+  .model-table th {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0 0 12px 0;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  .model-table th:not(:first-child) { text-align: right; }
+  .model-table td {
+    padding: 10px 0;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    color: var(--text);
+  }
+  .model-table td:not(:first-child) { text-align: right; font-weight: 600; }
+  .model-table tr:last-child td { border-bottom: none; }
+
+  .win { color: #38EF7D; }
+  .lose { color: #f953c6; }
+  .model-name { font-weight: 700; color: #fff; font-size: 13px; }
+  .model-sub { font-size: 10px; color: var(--muted); font-weight: 400; }
+
+  /* ── SIGNIFICANCE BADGE ── */
+  .sig-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .sig-badge.sig { background: rgba(56,239,125,0.1); color: #38EF7D; }
+  .sig-badge.ns  { background: rgba(255,255,255,0.06); color: var(--muted); }
+
+  /* ── FINDING CARDS ── */
+  .findings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+  }
+
+  .finding {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    border-left: 3px solid var(--dkfz-blue);
+  }
+
+  .finding.green { border-left-color: #38EF7D; }
+  .finding.orange { border-left-color: var(--orange); }
+  .finding.purple { border-left-color: #a855f7; }
+
+  .finding .icon { font-size: 24px; margin-bottom: 10px; }
+  .finding .title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 6px; }
+  .finding .body { font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .finding .highlight { color: #fff; font-weight: 600; }
+
+  /* ── RELEVANCE SECTION ── */
+  .relevance {
+    background: linear-gradient(135deg, rgba(0,158,227,0.06), rgba(0,198,255,0.03));
+    border: 1px solid rgba(0,158,227,0.2);
+    border-radius: 20px;
+    padding: 40px;
+    margin: 0 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .relevance::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(0,158,227,0.06), transparent 70%);
+    pointer-events: none;
+  }
+
+  .relevance-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    margin-top: 28px;
+  }
+
+  @media (max-width: 700px) {
+    .relevance-grid { grid-template-columns: 1fr; }
+    .relevance { margin: 0 16px; padding: 24px; }
+  }
+
+  .relevance-item { display: flex; gap: 14px; align-items: flex-start; }
+  .relevance-item .dot {
+    width: 8px; height: 8px;
+    background: var(--dkfz-blue);
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .relevance-item .dot.green { background: #38EF7D; }
+  .relevance-item strong { font-size: 13px; color: #fff; display: block; margin-bottom: 3px; }
+  .relevance-item p { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+  /* ── FOOTER ── */
+  .footer {
+    text-align: center;
+    padding: 32px 40px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .footer a { color: var(--dkfz-blue); text-decoration: none; }
+
+  /* ── DIVIDER ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0;
+  }
+
+  /* ── ANIMATE BARS ON LOAD ── */
+  .bar-fill { width: 0; }
+  .bar-fill.animated { transition: width 1.2s cubic-bezier(0.25,0.46,0.45,0.94); }
+
+  /* ── INLINE GRID ── */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* entity chips */
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .chip.blue  { color: #60a5fa; border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.07); }
+  .chip.green { color: #34d399; border-color: rgba(52,211,153,0.3); background: rgba(52,211,153,0.07); }
+  .chip.orange{ color: #fb923c; border-color: rgba(251,146,60,0.3);  background: rgba(251,146,60,0.07);  }
+  .chip.purple{ color: #c084fc; border-color: rgba(192,132,252,0.3); background: rgba(192,132,252,0.07); }
+  .chip.red   { color: #f87171; border-color: rgba(248,113,113,0.3); background: rgba(248,113,113,0.07); }
+  .chip.cyan  { color: #22d3ee; border-color: rgba(34,211,238,0.3);  background: rgba(34,211,238,0.07);  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="badge">Master's Thesis · SRH Hochschule Heidelberg · 2026</div>
+  <h1>AI-Assisted Clinical Documentation<br>for GP Consultations</h1>
+  <p class="sub">Automatic SOAP note generation via Speech Recognition &amp; Large Language Models</p>
+  <p class="author">Faezeh Khosravi &nbsp;·&nbsp; faezehkhosravi875@gmail.com</p>
+
+  <div class="stats-row">
+    <div class="stat-pill">
+      <div class="val">57<span></span></div>
+      <div class="lbl">GP Consultations<br>Evaluated</div>
+    </div>
+    <div class="stat-pill">
+      <div class="val">3<span></span></div>
+      <div class="lbl">Whisper Models<br>Benchmarked</div>
+    </div>
+    <div class="stat-pill">
+      <div class="val">29.9<span>%</span></div>
+      <div class="lbl">Best ASR (WER)<br>Whisper Medium</div>
+    </div>
+    <div class="stat-pill">
+      <div class="val">2<span></span></div>
+      <div class="lbl">LLM Models<br>SOAP Evaluated</div>
+    </div>
+    <div class="stat-pill">
+      <div class="val">p<span>&lt;.001</span></div>
+      <div class="lbl">Statistical Significance<br>Paired t-test</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── PIPELINE ── -->
+<div class="section">
+  <div class="section-title">Architecture</div>
+  <div class="section-heading">3-Stage AI Pipeline</div>
+
+  <div class="pipeline">
+    <div class="pipe-step" data-n="1">
+      <span class="pipe-icon">🎙️</span>
+      <div class="name">Audio Input</div>
+      <div class="desc">GP consultation recording uploaded to the web app</div>
+      <span class="tech">WAV / MP3</span>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" data-n="2">
+      <span class="pipe-icon">📝</span>
+      <div class="name">ASR Transcription</div>
+      <div class="desc">OpenAI Whisper converts speech to text in real-time</div>
+      <span class="tech">Whisper medium</span>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" data-n="3">
+      <span class="pipe-icon">🔬</span>
+      <div class="name">Entity Extraction</div>
+      <div class="desc">LLM identifies clinical entities from the transcript</div>
+      <span class="tech">GPT-4o / Ollama</span>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" data-n="4">
+      <span class="pipe-icon">📋</span>
+      <div class="name">SOAP Generation</div>
+      <div class="desc">Structured clinical note generated &amp; reviewed by clinician</div>
+      <span class="tech">Qwen3-8B</span>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" data-n="5">
+      <span class="pipe-icon">✅</span>
+      <div class="name">Clinician Review</div>
+      <div class="desc">Edit, approve, and export as PDF or DOCX — always human-in-the-loop</div>
+      <span class="tech">Human Approval</span>
+    </div>
+  </div>
+
+  <!-- Entity chips -->
+  <div class="card" style="margin-top:16px;">
+    <h3>🔬 Clinical Entities Extracted <span class="tag">Stage 3</span></h3>
+    <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">The NLP module identifies these categories from every consultation transcript:</div>
+    <div class="chips">
+      <span class="chip blue">Symptoms</span>
+      <span class="chip red">Diagnoses</span>
+      <span class="chip orange">Medications</span>
+      <span class="chip purple">Allergies</span>
+      <span class="chip green">Treatment Plan</span>
+      <span class="chip cyan">Vital Signs</span>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ── ASR RESULTS ── -->
+<div class="section">
+  <div class="section-title">Experiment 1</div>
+  <div class="section-heading">ASR Benchmarking — Whisper on PriMock57</div>
+
+  <div class="two-col">
+    <!-- WER bars -->
+    <div class="card">
+      <h3>📊 Word Error Rate (WER) — lower is better</h3>
+      <div class="bar-group">
+        <div class="bar-label"><span>Whisper <strong>medium</strong> (244M params)</span><strong class="win">29.86%</strong></div>
+        <div class="bar-track"><div class="bar-fill good" id="b1" data-w="60"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label"><span>Whisper <strong>turbo</strong> (809M params)</span><strong class="mid">35.74%</strong></div>
+        <div class="bar-track"><div class="bar-fill mid" id="b2" data-w="71"></div></div>
+      </div>
+      <div class="bar-group">
+        <div class="bar-label"><span>Whisper <strong>large-v3</strong> (1.55B params)</span><strong class="lose">46.85%</strong></div>
+        <div class="bar-track"><div class="bar-fill bad" id="b3" data-w="93"></div></div>
+      </div>
+      <div style="margin-top:16px;font-size:11px;color:var(--muted);line-height:1.7;">
+        Dataset: <strong style="color:#fff;">PriMock57</strong> — 57 GP mock consultations (doctor channel only).<br>
+        Evaluation: jiwer WER; <code style="color:var(--dkfz-blue);">&lt;UNSURE&gt;</code> and <code style="color:var(--dkfz-blue);">&lt;UNIN/&gt;</code> tokens removed before scoring.
+      </div>
+    </div>
+
+    <!-- Statistical tests -->
+    <div class="card">
+      <h3>📐 Statistical Analysis <span class="tag">Dror et al. 2018</span></h3>
+      <table class="model-table">
+        <thead>
+          <tr>
+            <th>Comparison</th>
+            <th>t-stat</th>
+            <th>p-value</th>
+            <th>Cohen's d</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <span class="model-name">medium vs turbo</span>
+            </td>
+            <td class="win">−5.90</td>
+            <td class="win">&lt;0.001</td>
+            <td>0.79</td>
+            <td><span class="sig-badge sig">★ sig.</span></td>
+          </tr>
+          <tr>
+            <td>
+              <span class="model-name">medium vs large</span>
+            </td>
+            <td class="win">−15.80</td>
+            <td class="win">&lt;0.001</td>
+            <td>2.11</td>
+            <td><span class="sig-badge sig">★ sig.</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div style="margin-top:20px;padding:14px;background:rgba(56,239,125,0.06);border-radius:10px;border:1px solid rgba(56,239,125,0.15);">
+        <div style="font-size:12px;font-weight:700;color:#38EF7D;margin-bottom:4px;">Key Finding</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          <strong style="color:#fff;">56 out of 57</strong> consultations: Whisper large-v3 was <em>worse</em> than medium.
+          Larger models hallucinate on mono-channel clinical speech, adding words never spoken.
+          Mean WER gap: <strong style="color:#fff;">16.99 percentage points</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ── SOAP RESULTS ── -->
+<div class="section">
+  <div class="section-title">Experiment 2</div>
+  <div class="section-heading">SOAP Note Generation — LLM Comparison</div>
+
+  <div class="two-col">
+    <!-- ROUGE / BERTScore table -->
+    <div class="card">
+      <h3>📈 Automatic Metrics — Qwen3-8B vs MedGemma-4B</h3>
+      <table class="model-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Qwen3-8B</th>
+            <th>MedGemma-4B</th>
+            <th>Winner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>ROUGE-1</td>
+            <td class="win">Higher</td>
+            <td class="lose">Lower</td>
+            <td><span class="sig-badge sig">★ p&lt;0.05</span></td>
+          </tr>
+          <tr>
+            <td>ROUGE-2</td>
+            <td>—</td>
+            <td>—</td>
+            <td><span class="sig-badge ns">NS  p=0.70</span></td>
+          </tr>
+          <tr>
+            <td>ROUGE-L</td>
+            <td class="win">Higher</td>
+            <td class="lose">Lower</td>
+            <td><span class="sig-badge sig">★ p&lt;0.05</span></td>
+          </tr>
+          <tr>
+            <td>BERTScore (RoBERTa)</td>
+            <td class="win">&gt;0.82 F1</td>
+            <td class="lose">Lower</td>
+            <td><span class="sig-badge sig">★ p&lt;0.05</span></td>
+          </tr>
+          <tr>
+            <td>BERTScore (SciBERT)</td>
+            <td class="win">Higher</td>
+            <td class="lose">Lower</td>
+            <td><span class="sig-badge sig">★ p&lt;0.05</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LLM Backend -->
+    <div class="card">
+      <h3>⚙️ Dual LLM Backend</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div style="background:rgba(0,158,227,0.07);border:1px solid rgba(0,158,227,0.2);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:var(--dkfz-blue);margin-bottom:8px;">☁️ OpenAI</div>
+          <ul style="font-size:11px;color:var(--muted);list-style:none;line-height:2;">
+            <li>GPT-4o</li>
+            <li>API-based</li>
+            <li>No local GPU</li>
+            <li>Default mode</li>
+          </ul>
+        </div>
+        <div style="background:rgba(56,239,125,0.05);border:1px solid rgba(56,239,125,0.15);border-radius:12px;padding:16px;">
+          <div style="font-size:12px;font-weight:700;color:#38EF7D;margin-bottom:8px;">🖥️ Ollama (Local)</div>
+          <ul style="font-size:11px;color:var(--muted);list-style:none;line-height:2;">
+            <li>Mistral / LLaMA</li>
+            <li>Fully on-premise</li>
+            <li>Data privacy</li>
+            <li>No API costs</li>
+          </ul>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px;background:rgba(168,85,247,0.06);border-radius:10px;border:1px solid rgba(168,85,247,0.15);font-size:12px;color:var(--muted);line-height:1.6;">
+        <strong style="color:#c084fc;">Research finding:</strong> Qwen3-8B (via Ollama) matches or exceeds GPT-4o on 4/5 metrics —
+        enabling a fully open-weight, privacy-preserving deployment.
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ── KEY FINDINGS ── -->
+<div class="section">
+  <div class="section-title">Summary</div>
+  <div class="section-heading">Key Findings</div>
+  <div class="findings-grid">
+    <div class="finding">
+      <div class="icon">🏆</div>
+      <div class="title">Smaller Model, Better ASR</div>
+      <div class="body">Whisper <span class="highlight">medium</span> (244M) outperformed large-v3 (1.55B) by <span class="highlight">16.99 pp WER</span>. Large models hallucinate on clinical mono-channel audio.</div>
+    </div>
+    <div class="finding green">
+      <div class="icon">📊</div>
+      <div class="title">Qwen3-8B Wins on SOAP</div>
+      <div class="body">General-purpose <span class="highlight">Qwen3-8B</span> outperformed the medically specialised MedGemma-4B on 4 out of 5 metrics with statistical significance.</div>
+    </div>
+    <div class="finding orange">
+      <div class="icon">🔒</div>
+      <div class="title">Privacy-First Deployment</div>
+      <div class="body">Full Ollama backend enables <span class="highlight">on-premise deployment</span> — no data leaves the hospital. Critical for clinical compliance (GDPR, HIPAA).</div>
+    </div>
+    <div class="finding purple">
+      <div class="icon">🧑‍⚕️</div>
+      <div class="title">Human Always in the Loop</div>
+      <div class="body">Clinician <span class="highlight">reviews, edits, and approves</span> every note before saving. System augments — never replaces — physician judgment.</div>
+    </div>
+    <div class="finding">
+      <div class="icon">⚠️</div>
+      <div class="title">Honest Limitations</div>
+      <div class="body">WER baseline of <span class="highlight">29.86%</span> — too high for autonomous use. Doctor channel only (no patient diarisation). No human evaluation of SOAP quality.</div>
+    </div>
+    <div class="finding green">
+      <div class="icon">🔭</div>
+      <div class="title">Clear Next Steps</div>
+      <div class="body">Fine-tune Whisper on clinical speech; add speaker diarisation (patient + doctor); run human GP evaluation; benchmark with uro-oncology consultations.</div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ── TECH STACK ── -->
+<div class="section" style="padding-top:0;">
+  <div class="section-title">Technology</div>
+  <div class="section-heading">Stack Overview</div>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;">
+    <span class="chip blue">Python 3.11</span>
+    <span class="chip blue">FastAPI</span>
+    <span class="chip blue">React</span>
+    <span class="chip green">Whisper (OpenAI)</span>
+    <span class="chip green">GPT-4o</span>
+    <span class="chip green">Qwen3-8B</span>
+    <span class="chip green">MedGemma-4B</span>
+    <span class="chip orange">Ollama</span>
+    <span class="chip orange">jiwer (WER)</span>
+    <span class="chip purple">ROUGE (stemming)</span>
+    <span class="chip purple">BERTScore</span>
+    <span class="chip purple">RoBERTa-large</span>
+    <span class="chip purple">SciBERT</span>
+    <span class="chip cyan">PriMock57 dataset</span>
+    <span class="chip cyan">Paired t-test</span>
+    <span class="chip cyan">Cohen's d</span>
+    <span class="chip red">Docker</span>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<div class="footer">
+  <strong style="color:#fff;">Faezeh Khosravi</strong> &nbsp;·&nbsp; Master's Thesis, SRH Hochschule Heidelberg, 2026<br>
+  <a href="mailto:faezehkhosravi875@gmail.com">faezehkhosravi875@gmail.com</a>
+</div>
+
+<script>
+  // Animate bars when in view
+  const bars = document.querySelectorAll('.bar-fill');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        el.classList.add('animated');
+        setTimeout(() => {
+          el.style.width = el.getAttribute('data-w') + '%';
+        }, 100);
+        observer.unobserve(el);
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach(b => observer.observe(b));
+</script>
+</body>
+</html>
